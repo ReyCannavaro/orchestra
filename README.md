@@ -1,11 +1,13 @@
-# 🎻 ORCHESTRA
+# 🎻 ORCHESTRA (`orchestra-nv`)
 
 > **The Symphony Multi-Agent Operating System & Scaffolding Protocol**  
 > *Transform chaotic AI chatter into harmonious, enterprise-grade software development.*
 
-[![Version](https://img.shields.io/badge/version-2.0.0-blue.svg?style=flat-square)](package.json)
+![orchestra-nv — Multi-Agent Coding, Conducted.](assets/social-preview.png)
+
+[![Version](https://img.shields.io/badge/version-2.0.1-1D4ED8.svg?style=flat-square)](https://www.npmjs.com/package/orchestra-nv)
 [![License: MIT](https://img.shields.io/badge/License-MIT-emerald.svg?style=flat-square)](LICENSE)
-[![Zero Dependency](https://img.shields.io/badge/dependencies-0_runtime-violet.svg?style=flat-square)](package.json)
+[![Zero Dependency](https://img.shields.io/badge/dependencies-0_runtime-slate.svg?style=flat-square)](package.json)
 [![Node.js](https://img.shields.io/badge/node-%3E%3D18.0.0-orange.svg?style=flat-square)](package.json)
 [![Multi-IDE](https://img.shields.io/badge/IDEs-Antigravity%20%7C%20Cursor%20%7C%20Claude%20%7C%20Windsurf-cyan.svg?style=flat-square)](AGENTS.md)
 
