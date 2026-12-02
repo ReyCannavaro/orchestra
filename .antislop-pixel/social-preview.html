@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=1280, initial-scale=1.0" />
+  <title>orchestra-nv Social Preview</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 1280px;
+      height: 640px;
+      background-color: #FAFBFD;
+      color: #0F172A;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .canvas {
+      position: relative;
+      width: 1280px;
+      height: 640px;
+      padding: 72px 84px;
+      display: grid;
+      grid-template-columns: 1.22fr 0.92fr;
+      gap: 64px;
+      align-items: center;
+      background-color: #FAFBFD;
+    }
+
+    /* Crisp architectural frame inside safe zone */
+    .canvas::before {
+      content: "";
+      position: absolute;
+      inset: 36px;
+      border: 1px solid #E2E8F0;
+      pointer-events: none;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 8px 0;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-family: "Consolas", "Cascadia Mono", monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+    }
+
+    .brand-meta {
+      margin-left: auto;
+      font-family: "Consolas", monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1D4ED8;
+      border: 1.5px solid #1D4ED8;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .hero-copy {
+      margin: 24px 0;
+    }
+
+    h1 {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      color: #0F172A;
+      margin-bottom: 20px;
+    }
+
+    .accent-word {
+      color: #1D4ED8;
+    }
+
+    .subtitle {
+      font-size: 20px;
+      line-height: 1.5;
+      color: #475569;
+      max-width: 530px;
+      font-weight: 400;
+    }
+
+    .command-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      background-color: #0F172A;
+      color: #FAFBFD;
+      padding: 15px 22px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .cmd-prompt {
+      font-family: "Consolas", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      color: #93C5FD;
+      user-select: none;
+    }
+
+    .cmd-text {
+      font-family: "Consolas", monospace;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: #FAFBFD;
+    }
+
+    /* Right column: The 5-Line Conductor's Score */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 12px 0 8px 36px;
+      border-left: 1px solid #CBD5E1;
+    }
+
+    .score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #0F172A;
+    }
+
+    .score-title {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: #0F172A;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .score-tempo {
+      font-family: "Consolas", monospace;
+      font-size: 13px;
+      color: #475569;
+    }
+
+    .stave-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 10px 0;
+    }
+
+    .stave-row {
+      display: grid;
+      grid-template-columns: 36px 132px 1fr;
+      align-items: center;
+      padding: 19px 0;
+      border-bottom: 1px solid #CBD5E1;
+    }
+
+    .stave-row:last-child {
+      border-bottom: 2px solid #0F172A;
+    }
+
+    .stave-num {
+      font-family: "Consolas", monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1D4ED8;
+    }
+
+    .stave-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .stave-desc {
+      font-size: 14px;
+      color: #475569;
+      text-align: right;
+    }
+
+    .score-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Consolas", monospace;
+      font-size: 13px;
+      color: #475569;
+      padding-top: 6px;
+    }
+
+    .score-footer strong {
+      color: #0F172A;
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <section class="left-col" aria-label="Product overview">
+      <div class="brand-row">
+        <!-- Bespoke Conductor Baton + 5-Line Stave Emblem -->
+        <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="1" y="1" width="38" height="38" rx="6" fill="#0F172A"/>
+          <line x1="8" y1="12" x2="32" y2="12" stroke="#FAFBFD" stroke-width="1.4" stroke-opacity="0.38"/>
+          <line x1="8" y1="16" x2="32" y2="16" stroke="#FAFBFD" stroke-width="1.4" stroke-opacity="0.38"/>
+          <line x1="8" y1="20" x2="32" y2="20" stroke="#FAFBFD" stroke-width="1.4" stroke-opacity="0.65"/>
+          <line x1="8" y1="24" x2="32" y2="24" stroke="#FAFBFD" stroke-width="1.4" stroke-opacity="0.38"/>
+          <line x1="8" y1="28" x2="32" y2="28" stroke="#FAFBFD" stroke-width="1.4" stroke-opacity="0.38"/>
+          <!-- Conductor's Baton sweeping diagonally -->
+          <line x1="11" y1="30" x2="29" y2="10" stroke="#3B82F6" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="11" cy="30" r="2.6" fill="#FAFBFD"/>
+        </svg>
+        <span class="brand-name">orchestra-nv</span>
+        <span class="brand-meta">v2.0.1</span>
+      </div>
+
+      <div class="hero-copy">
+        <h1>Multi-Agent Coding,<br><span class="accent-word">Conducted.</span></h1>
+        <p class="subtitle">
+          Zero-dependency orchestration OS for AI coding assistants. Native MCP, Baton file locking, and pre-commit quality gates.
+        </p>
+      </div>
+
+      <div class="command-bar">
+        <span class="cmd-prompt">$</span>
+        <span class="cmd-text">npx orchestra-nv init</span>
+      </div>
+    </section>
+
+    <section class="right-col" aria-label="Five architectural pillars">
+      <div class="score-header">
+        <span class="score-title">System Score</span>
+        <span class="score-tempo">5 Pillars</span>
+      </div>
+
+      <div class="stave-list">
+        <div class="stave-row">
+          <span class="stave-num">01</span>
+          <span class="stave-name">Native MCP</span>
+          <span class="stave-desc">JSON-RPC 2.0 STDIO</span>
+        </div>
+        <div class="stave-row">
+          <span class="stave-num">02</span>
+          <span class="stave-name">Gatekeeper</span>
+          <span class="stave-desc">Anti-slop &amp; AST check</span>
+        </div>
+        <div class="stave-row">
+          <span class="stave-num">03</span>
+          <span class="stave-name">Skill Hub</span>
+          <span class="stave-desc">23+ modular skills</span>
+        </div>
+        <div class="stave-row">
+          <span class="stave-num">04</span>
+          <span class="stave-name">Baton Lock</span>
+          <span class="stave-desc">Single-writer state</span>
+        </div>
+        <div class="stave-row">
+          <span class="stave-num">05</span>
+          <span class="stave-name">Mission TUI</span>
+          <span class="stave-desc">Live terminal control</span>
+        </div>
+      </div>
+
+      <div class="score-footer">
+        <span><strong>0</strong> Runtime Deps</span>
+        <span>MIT License</span>
+        <span>ReyCannavaro/orchestra</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
