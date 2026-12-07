@@ -6,4 +6,5 @@ Thumbs.db
 .env.local
 .vscode/
 .antislop-pixel/
+.orchestra/
 docs/INTERNAL_NEXT_DEV.md

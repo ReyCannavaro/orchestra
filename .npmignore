@@ -4,6 +4,7 @@
 .cursor/
 .agents/history/
 .antislop-pixel/
+.orchestra/
 tests/
 *.log
 docs/ANALYSIS_REPORT.md

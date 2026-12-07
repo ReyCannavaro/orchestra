@@ -33,6 +33,9 @@ import {
 } from '../lib/skills/index.js';
 import { startMcpServer, setupIdeMcpConfig } from '../lib/mcp/index.js';
 import { startDashboard } from '../lib/dashboard/index.js';
+import { runMapCommand } from '../lib/map/index.js';
+import { runWorktreeOrchestrator } from '../lib/runner/index.js';
+import { startConsoleCommand } from '../lib/console/index.js';
 import { colors } from '../lib/utils/colors.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -71,6 +74,9 @@ ${colors.bold}USAGE:${colors.reset}
 ${colors.bold}CORE COMMANDS:${colors.reset}
   ${colors.green}init${colors.reset}                    Scaffold Orchestra multi-agent architecture in current repository
   ${colors.green}dashboard, ui${colors.reset}           Launch interactive Mission Control Terminal Dashboard
+  ${colors.green}console${colors.reset}                 Launch local Web Telemetry Console (http://127.0.0.1:4310)
+  ${colors.green}map${colors.reset}                     Generate compressed repo map (.agents/REPO_MAP.md)
+  ${colors.green}run <task>${colors.reset}              Execute task in isolated Git worktree with quality gatekeeper
   ${colors.green}check, doctor${colors.reset}           Run Quality Gatekeeper (Anti-Slop, Anti-Truncation, Agent Health)
   ${colors.green}install-hook${colors.reset}            Install Git pre-commit guardrail hook to prevent bad commits
   ${colors.green}init-ci${colors.reset}                 Generate GitHub Actions CI workflow for PR verification
@@ -355,6 +361,14 @@ const options = {
   localOnly: false,
   local: false,
   core: false,
+  cmd: '',
+  plan: '',
+  autoMerge: false,
+  keepWorktree: false,
+  port: null,
+  snapshot: false,
+  stdout: false,
+  json: false,
   desc: '',
   author: '',
   category: '',
@@ -385,6 +399,9 @@ while (i < rawArgs.length) {
     arg === 'ci' ||
     arg === 'dashboard' ||
     arg === 'ui' ||
+    arg === 'console' ||
+    arg === 'map' ||
+    arg === 'run' ||
     arg === 'session' ||
     arg === 'baton' ||
     arg === 'skill' ||
@@ -401,6 +418,8 @@ while (i < rawArgs.length) {
       if (i + 1 < rawArgs.length && !rawArgs[i + 1].startsWith('-')) {
         positionalArg = rawArgs[++i];
       }
+    } else if (arg === 'run' && i + 1 < rawArgs.length && !rawArgs[i + 1].startsWith('-')) {
+      positionalArg = rawArgs[++i];
     }
   } else if (arg === '-v' || arg === '--version' || arg === 'version') {
     command = 'version';
@@ -437,6 +456,22 @@ while (i < rawArgs.length) {
     options.local = true;
   } else if (arg === '--core') {
     options.core = true;
+  } else if (arg === '--auto-merge' || arg === '--merge') {
+    options.autoMerge = true;
+  } else if (arg === '--keep-worktree') {
+    options.keepWorktree = true;
+  } else if (arg === '--snapshot') {
+    options.snapshot = true;
+  } else if (arg === '--stdout') {
+    options.stdout = true;
+  } else if (arg === '--json') {
+    options.json = true;
+  } else if (arg === '--cmd') {
+    options.cmd = requireFlagValue(rawArgs, i++, arg);
+  } else if (arg === '--plan') {
+    options.plan = requireFlagValue(rawArgs, i++, arg);
+  } else if (arg === '--port') {
+    options.port = requireFlagValue(rawArgs, i++, arg);
   } else if (arg === '-p' || arg === '--preset') {
     options.preset = requireFlagValue(rawArgs, i++, arg);
   } else if (arg.startsWith('--preset=')) {
@@ -494,6 +529,28 @@ switch (command) {
       })
       .catch(err => {
         console.error(`${colors.red}Dashboard encountered an unexpected error:${colors.reset}`, err);
+        process.exit(1);
+      });
+    break;
+
+  case 'console':
+    startConsoleCommand(options)
+      .then(code => process.exit(code))
+      .catch(err => {
+        console.error(`${colors.red}Console encountered an unexpected error:${colors.reset}`, err);
+        process.exit(1);
+      });
+    break;
+
+  case 'map':
+    process.exit(runMapCommand(options));
+    break;
+
+  case 'run':
+    runWorktreeOrchestrator(positionalArg, options)
+      .then(code => process.exit(code))
+      .catch(err => {
+        console.error(`${colors.red}Runner encountered an unexpected error:${colors.reset}`, err);
         process.exit(1);
       });
     break;
