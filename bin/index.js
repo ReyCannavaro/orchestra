@@ -74,7 +74,7 @@ ${colors.bold}CORE COMMANDS:${colors.reset}
   ${colors.green}check, doctor${colors.reset}           Run Quality Gatekeeper (Anti-Slop, Anti-Truncation, Agent Health)
   ${colors.green}install-hook${colors.reset}            Install Git pre-commit guardrail hook to prevent bad commits
   ${colors.green}init-ci${colors.reset}                 Generate GitHub Actions CI workflow for PR verification
-  ${colors.green}setup-global${colors.reset}            Install/Sync 23+ core skills to ~/.agents/skills (Global Hub)
+  ${colors.green}setup-global${colors.reset}            Install/Sync 30+ core skills to ~/.agents/skills (Global Hub)
   ${colors.green}version, -v${colors.reset}             Display Orchestra version
   ${colors.green}help, --help${colors.reset}            Show this help menu
 
@@ -176,14 +176,31 @@ function detectProjectStack(targetDir) {
       if (deps.next) {
         stack.isNextJs = true;
         stack.suggestedPreset = 'nextjs-fullstack';
+      } else if (deps.astro) {
+        stack.isAstro = true;
+        stack.suggestedPreset = 'nextjs-fullstack';
+      } else if (deps.nuxt) {
+        stack.isNuxt = true;
+        stack.suggestedPreset = 'nextjs-fullstack';
+      } else if (deps['@sveltejs/kit']) {
+        stack.isSvelteKit = true;
+        stack.suggestedPreset = 'nextjs-fullstack';
+      } else if (deps.vite || deps.react) {
+        stack.isReact = Boolean(deps.react);
+        stack.suggestedPreset = 'nextjs-fullstack';
       } else if (deps.elysia) {
         stack.isElysia = true;
         stack.suggestedPreset = 'universal';
-      } else if (deps.react) {
-        stack.isReact = true;
-        stack.suggestedPreset = 'nextjs-fullstack';
       }
     } catch {}
+  }
+
+  if (files.includes('go.mod')) {
+    stack.isGo = true;
+  }
+
+  if (files.includes('Cargo.toml')) {
+    stack.isRust = true;
   }
 
   if (files.includes('requirements.txt') || files.includes('pyproject.toml')) {
@@ -258,12 +275,24 @@ async function initCommand(options = {}) {
     return;
   }
 
+  const trackedTargets = [
+    { rel: 'AGENTS.md', label: 'Root Universal Master Directive' },
+    { rel: path.join('.agents', 'ORCHESTRATOR.md'), label: '4-Step Execution Protocol' },
+    { rel: path.join('.agents', 'SKILL_ROUTER.md'), label: 'Dynamic Skill Resolution Matrix' },
+    { rel: path.join('.agents', 'WORKFLOWS.md'), label: 'Domain Standard Operating Procedures' },
+    { rel: path.join('.agents', 'rules'), label: 'Anti-Slop & Quality Guardrails' },
+  ];
+  const preExisting = new Set(
+    trackedTargets.filter(t => fs.existsSync(path.join(cwd, t.rel))).map(t => t.rel)
+  );
+
   // Copy template files to cwd
   fs.cpSync(activeSrc, cwd, { recursive: true, force: options.force ?? false });
 
   // Generate adapter files for multi-IDE compatibility
   const cursorRulesPath = path.join(cwd, '.cursorrules');
-  if (!fs.existsSync(cursorRulesPath) || options.force) {
+  const cursorExisted = fs.existsSync(cursorRulesPath);
+  if (!cursorExisted || options.force) {
     fs.writeFileSync(cursorRulesPath, `# Cursor Rules Adapter (Orchestra Multi-Agent)
 Always read and strictly adhere to AGENTS.md and .agents/ORCHESTRATOR.md before executing code.
 Follow the 4-step execution lifecycle: Intent Triage -> Skill Resolution -> Phased SOP -> Pre-Flight Verification.
@@ -272,7 +301,8 @@ Enforce Anti-Slop visual standards and Full Output generation (no truncation/TOD
   }
 
   const claudeRulesPath = path.join(cwd, 'CLAUDE.md');
-  if (!fs.existsSync(claudeRulesPath) || options.force) {
+  const claudeExisted = fs.existsSync(claudeRulesPath);
+  if (!claudeExisted || options.force) {
     fs.writeFileSync(claudeRulesPath, `# Claude Code Master Directive (Orchestra Multi-Agent)
 This repository is governed by the Orchestra multi-agent architecture.
 Always read AGENTS.md and .agents/ORCHESTRATOR.md before performing tasks.
@@ -281,14 +311,18 @@ Mandatory Skill Resolution: Refer to .agents/SKILL_ROUTER.md.
   }
 
   console.log(`\n${colors.green}✔ Successfully initialized Orchestra in your project!${colors.reset}`);
-  console.log(`\n${colors.bold}Created files:${colors.reset}`);
-  console.log(`  📄 ${colors.cyan}AGENTS.md${colors.reset}                  (Root Universal Master Directive)`);
-  console.log(`  📁 ${colors.cyan}.agents/ORCHESTRATOR.md${colors.reset}    (4-Step Execution Protocol)`);
-  console.log(`  📁 ${colors.cyan}.agents/SKILL_ROUTER.md${colors.reset}    (Dynamic Skill Resolution Matrix)`);
-  console.log(`  📁 ${colors.cyan}.agents/WORKFLOWS.md${colors.reset}       (Domain Standard Operating Procedures)`);
-  console.log(`  📁 ${colors.cyan}.agents/rules/${colors.reset}              (Anti-Slop & Quality Guardrails)`);
-  console.log(`  📄 ${colors.cyan}.cursorrules${colors.reset}               (Cursor IDE Bridge)`);
-  console.log(`  📄 ${colors.cyan}CLAUDE.md${colors.reset}                  (Claude Code Bridge)`);
+  console.log(`\n${colors.bold}Summary:${colors.reset}`);
+  for (const t of trackedTargets) {
+    const status = preExisting.has(t.rel) && !options.force
+      ? `${colors.yellow}skipped (exists)${colors.reset}`
+      : `${colors.green}created${colors.reset}`;
+    const displayPath = t.rel.replace(/\\/g, '/');
+    console.log(`  📄 ${colors.cyan}${displayPath.padEnd(26)}${colors.reset} [${status}] (${t.label})`);
+  }
+  const cursorStatus = cursorExisted && !options.force ? `${colors.yellow}skipped (exists)${colors.reset}` : `${colors.green}created${colors.reset}`;
+  const claudeStatus = claudeExisted && !options.force ? `${colors.yellow}skipped (exists)${colors.reset}` : `${colors.green}created${colors.reset}`;
+  console.log(`  📄 ${colors.cyan}${'.cursorrules'.padEnd(26)}${colors.reset} [${cursorStatus}] (Cursor IDE Bridge)`);
+  console.log(`  📄 ${colors.cyan}${'CLAUDE.md'.padEnd(26)}${colors.reset} [${claudeStatus}] (Claude Code Bridge)`);
   console.log(`\n${colors.magenta}✨ Your AI Agent is now conducting like a master symphony! 🎻${colors.reset}\n`);
 }
 
@@ -320,10 +354,19 @@ const options = {
   globalOnly: false,
   localOnly: false,
   local: false,
+  core: false,
   desc: '',
   author: '',
   category: '',
 };
+
+function requireFlagValue(args, idx, flagName) {
+  if (idx + 1 >= args.length || args[idx + 1].startsWith('--')) {
+    console.log(`${colors.red}Error: Flag '${flagName}' requires a value.${colors.reset}\n`);
+    process.exit(1);
+  }
+  return args[idx + 1];
+}
 
 let i = 0;
 while (i < rawArgs.length) {
@@ -392,26 +435,28 @@ while (i < rawArgs.length) {
   } else if (arg === '-l' || arg === '--local') {
     options.localOnly = true;
     options.local = true;
+  } else if (arg === '--core') {
+    options.core = true;
   } else if (arg === '-p' || arg === '--preset') {
-    options.preset = rawArgs[++i];
+    options.preset = requireFlagValue(rawArgs, i++, arg);
   } else if (arg.startsWith('--preset=')) {
     options.preset = arg.split('=')[1];
   } else if (arg === '--steps') {
-    options.steps = rawArgs[++i].split(',').map(s => s.trim());
+    options.steps = requireFlagValue(rawArgs, i++, arg).split(',').map(s => s.trim()).filter(Boolean);
   } else if (arg === '--role') {
-    options.role = rawArgs[++i];
+    options.role = requireFlagValue(rawArgs, i++, arg);
   } else if (arg === '--step') {
-    options.step = rawArgs[++i];
+    options.step = requireFlagValue(rawArgs, i++, arg);
   } else if (arg === '--touch' || arg === '--file') {
-    options.touch.push(rawArgs[++i]);
+    options.touch.push(requireFlagValue(rawArgs, i++, arg));
   } else if (arg === '--adr' || arg === '--decision') {
-    options.adr.push(rawArgs[++i]);
+    options.adr.push(requireFlagValue(rawArgs, i++, arg));
   } else if (arg === '--desc') {
-    options.desc = rawArgs[++i];
+    options.desc = requireFlagValue(rawArgs, i++, arg);
   } else if (arg === '--author') {
-    options.author = rawArgs[++i];
+    options.author = requireFlagValue(rawArgs, i++, arg);
   } else if (arg === '--category') {
-    options.category = rawArgs[++i];
+    options.category = requireFlagValue(rawArgs, i++, arg);
   }
   i++;
 }
