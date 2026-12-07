@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "updatedAt": "2026-11-21T03:15:00Z",
+  "version": "2.0.0",
+  "updatedAt": "2026-12-07T09:25:00Z",
   "repository": "https://github.com/ReyCannavaro/orchestra",
   "skills": [
     {
@@ -9,6 +9,62 @@
       "description": "Create, design, and configure autonomous subagents and personas.",
       "category": "agent-engineering",
       "tags": ["agent", "persona", "subagent", "system-prompt"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop",
+      "version": "1.0.0",
+      "description": "Core anti-slop quality filter, purpose-gate, liveliness dials, and delivery gate for AI coding agents.",
+      "category": "quality",
+      "tags": ["antislop", "quality", "design", "ui", "governance", "delivery-gate"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop-code",
+      "version": "1.0.0",
+      "description": "Code comment hygiene: remove generic AI-slop comments while preserving valuable intent and constraints.",
+      "category": "quality",
+      "tags": ["antislop", "code", "comments", "hygiene", "refactor"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop-copywriting",
+      "version": "1.0.0",
+      "description": "Anti-AI-writing rules for headlines, CTAs, tone, and evidence-backed product copy.",
+      "category": "copywriting",
+      "tags": ["antislop", "copywriting", "prose", "cta", "marketing", "text"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop-human",
+      "version": "1.0.0",
+      "description": "Accessibility, WCAG AA contrast verification, keyboard navigation, focus states, and interaction affordances.",
+      "category": "accessibility",
+      "tags": ["antislop", "accessibility", "a11y", "wcag", "contrast", "keyboard", "focus"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop-layoutmobile",
+      "version": "1.0.0",
+      "description": "Mobile-first reflow, responsive breakpoints, fluid grids, overflow prevention, and 44px tap targets.",
+      "category": "frontend",
+      "tags": ["antislop", "mobile", "responsive", "layout", "breakpoints", "overflow"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop-pixel",
+      "version": "1.0.0",
+      "description": "Reproduce web UI 1:1 or extract measured design.md specs from screenshots, links, or recordings.",
+      "category": "design",
+      "tags": ["antislop", "pixel", "screenshot", "design-system", "figma", "clone"],
+      "entrypoint": "SKILL.md"
+    },
+    {
+      "name": "antislop-ui",
+      "version": "1.0.0",
+      "description": "Visual and UI anti-slop rules covering color, hierarchy, layout rhythm, components, motion, and performance.",
+      "category": "design",
+      "tags": ["antislop", "ui", "visual", "color", "layout", "motion", "performance"],
       "entrypoint": "SKILL.md"
     },
     {
