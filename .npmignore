@@ -8,3 +8,4 @@ tests/
 *.log
 docs/ANALYSIS_REPORT.md
 docs/DISTRIBUTION_BLUEPRINT.md
+docs/INTERNAL_NEXT_DEV.md
